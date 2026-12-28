@@ -33,6 +33,8 @@ const WIDE_DISPLAY_MIN_SIZE = 500;
 const WIDE_DISPLAY_MAX_ASPECT_RATIO = 1.45;
 const MIN_WIDTH_FOR_HEADER_ZOOM = 510;
 const CAMERA_CLEARANCE = 48;
+const KEY_SAVE_BOTTOM = 70;
+const KEY_SAVE_HEIGHT = 50;
 
 const adUnitId = __DEV__ ? TestIds.INTERSTITIAL : 'ca-app-pub-8550341729584646/3475759278';
 
@@ -47,6 +49,11 @@ export default function Cantico(props) {
   const insets = useSafeAreaInsets();
   const { zoom, loaded: zoomLoaded, adjustZoom } = useContext(CanticoZoomContext);
   const [textHeight, setTextHeight] = useState(0);
+  const [canticoHeight, setCanticoHeight] = useState(height);
+  // Mantieni lo spazio per Salva anche prima di scegliere una nuova tonalità.
+  const keyMenuHeight = Math.max(40, Math.min(550,
+    canticoHeight - globalStyles.headerCantico.height - KEY_SAVE_BOTTOM - KEY_SAVE_HEIGHT
+  ));
   const shortScreenSide = Math.min(screen.width, screen.height);
   const screenAspectRatio = Math.max(screen.width, screen.height) / shortScreenSide;
   const isInnerDisplay = shortScreenSide >= WIDE_DISPLAY_MIN_SIZE
@@ -75,7 +82,6 @@ export default function Cantico(props) {
 
   const [interstitialLoaded, setInterstitialLoaded] = useState(false);
 
-    const [isFocused, setIsFocused] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
     const [flagSaveKey, setFlagSaveKey] = useState();
     const [currentValue, setCurrentValue] = useState(props.route.params.keyTona);
@@ -158,10 +164,10 @@ useEffect(() => {
       }, []);
 
 //****************************************************************************** */
-    const openDropdown = () => {
-      setIsOpen(true);
+    const onKeyMenuOpen = () => {
       setIsDropdownOpen(false);
       setIsDropdownOpenDown(false);
+      setIsDropdownMenuSound(false);
     };
 
     const closeDropdown = (e) => {
@@ -169,14 +175,6 @@ useEffect(() => {
         setIsDropdownOpen(false);
         setIsDropdownOpenDown(false);
         setIsDropdownMenuSound(false);
-      };
-
-    const onFocus = () => {
-        setIsFocused(true);
-      };
-    
-      const onBlur = () => {
-        setIsFocused(false);
       };
 
       const changeBasso = () => {
@@ -1262,7 +1260,10 @@ const handlePlayView = async () => {
     return (
         <>
       
-            <View style={globalStyles.containerStackCantico}>
+            <View
+              style={globalStyles.containerStackCantico}
+              onLayout={event => setCanticoHeight(event.nativeEvent.layout.height)}
+            >
 
       
 {/*********************HANDLER********************************************************* */}
@@ -1288,7 +1289,12 @@ const handlePlayView = async () => {
             <DropDownPicker 
                     items={keyTona}
                     open={isOpen}
-                    setOpen={openDropdown}
+                    setOpen={setIsOpen}
+                    onOpen={onKeyMenuOpen}
+                    dropDownDirection="BOTTOM"
+                    maxHeight={keyMenuHeight}
+                    closeAfterSelecting={false}
+                    autoScroll
                     containerStyle={{ width: 93, alignItems:"flex-end", marginLeft: 5}}
                     style={{ backgroundColor: 'transparent',
                     borderColor:  colorIconBottom,// Cambia il colore del bordo
@@ -1300,8 +1306,7 @@ const handlePlayView = async () => {
                     backgroundColor: '#1C1D1F', // Cambia il colore di sfondo del menu a discesa
                     }}
                     value={currentValue}
-                    setValue={(val) => setCurrentValue(val)}
-                    maxHeight={550}
+                    setValue={setCurrentValue}
                     placeholder= {key}
                     dropDownContainerStyle={{ 
                         elevation: 24,
@@ -1314,8 +1319,6 @@ const handlePlayView = async () => {
                     labelStyle={{ color: colorIconBottom }}
                     textStyle= {{ color: "white" }}
                     arrowIconStyle= {{ tintColor: colorIconBottom }}
-                    onOpen={onFocus} // Chiamato quando il componente è aperto
-                    onClose={onBlur} // Chiamato quando il componente è chiuso
                     />
             
 {/*********************MENU  STRUMENTI********************************************************* */}
@@ -1641,10 +1644,10 @@ const handlePlayView = async () => {
 
 {/**************************BUTTON SAVE********************************************************************** */}
         {(isOpen === true && flagSaveKey != currentValue) &&
-        <View style={{ flexDirection: "row-reverse", position: "absolute", bottom: 70, right: 15,}}>
+        <View style={{ flexDirection: "row-reverse", position: "absolute", bottom: KEY_SAVE_BOTTOM, right: 15,}}>
         <View style={{ position:"absolute", flexDirection: "row", alignItems: "flex-end", justifyContent: 'flex-end', paddingRight: 0,}}>
           <TouchableOpacity onPress={ () => {handleSaveStateKey(currentValue)}}>
-            <View style={{flexDirection:"row", backgroundColor: '#04457E', paddingTop: 13, paddingBottom: 10, paddingLeft: 6, paddingRight: 5, borderRadius: 10, width: 84, height: 50,}}>
+            <View style={{flexDirection:"row", backgroundColor: '#04457E', paddingTop: 13, paddingBottom: 10, paddingLeft: 6, paddingRight: 5, borderRadius: 10, width: 84, height: KEY_SAVE_HEIGHT,}}>
             <Entypo name="save" size={24} color="white"/>
             <Text style={{ color: "white" }}> Salva</Text>
             </View>
