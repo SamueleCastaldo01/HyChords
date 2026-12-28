@@ -35,6 +35,10 @@ const MIN_WIDTH_FOR_HEADER_ZOOM = 510;
 const CAMERA_CLEARANCE = 48;
 const KEY_SAVE_BOTTOM = 70;
 const KEY_SAVE_HEIGHT = 50;
+const KEY_MENU_ITEM_HEIGHT = 40;
+const KEY_MENU_LANDSCAPE_ROWS = 5;
+const KEY_MENU_BACKGROUND = "#2F2F2F";
+const KEY_MENU_TEXT_COLOR = "#FFFFFF";
 
 const adUnitId = __DEV__ ? TestIds.INTERSTITIAL : 'ca-app-pub-8550341729584646/3475759278';
 
@@ -50,10 +54,6 @@ export default function Cantico(props) {
   const { zoom, loaded: zoomLoaded, adjustZoom } = useContext(CanticoZoomContext);
   const [textHeight, setTextHeight] = useState(0);
   const [canticoHeight, setCanticoHeight] = useState(height);
-  // Mantieni lo spazio per Salva anche prima di scegliere una nuova tonalità.
-  const keyMenuHeight = Math.max(40, Math.min(550,
-    canticoHeight - globalStyles.headerCantico.height - KEY_SAVE_BOTTOM - KEY_SAVE_HEIGHT
-  ));
   const shortScreenSide = Math.min(screen.width, screen.height);
   const screenAspectRatio = Math.max(screen.width, screen.height) / shortScreenSide;
   const isInnerDisplay = shortScreenSide >= WIDE_DISPLAY_MIN_SIZE
@@ -256,7 +256,6 @@ useEffect(() => {
       
       
 //**************************************************************_________________________________________________________________________ */
-    const [menoTre, setMenoTre] = useState("");
     const [menoDueMenz, setMenoDueMenz] = useState("");
     const [menoDue, setMenoDue] = useState("");
     const [menoUnoMenz, setMenoUnoMenz] = useState("");
@@ -271,13 +270,12 @@ useEffect(() => {
     const [piuTre, setpiuTre] = useState("");
 
     const keyTona = [
-        {label: menoTre, value: "-3"},
         {label: menoDueMenz, value: "-2.5"},
         {label: menoDue, value: "-2"},
         {label: menoUnoMenz, value: "-1.5"},
         {label: menoUno, value: "-1"},
         {label: menoZeroMenz, value: "-0.5"},
-        {label: zero, value: "0"},
+        {label: zero, value: "0", labelStyle: styles.originalKeyLabel},
         {label: piuZeroMenz, value: "0.5"},
         {label: piuUno, value: "1"},
         {label: piuUnoMenz, value: "1.5"},
@@ -285,6 +283,21 @@ useEffect(() => {
         {label: piuDueoMenz, value: "2.5"},
         {label: piuTre, value: "3"},     
     ]
+
+    const keyMenuRows = height > width ? keyTona.length : KEY_MENU_LANDSCAPE_ROWS;
+    const keyMenuHeight = Math.max(KEY_MENU_ITEM_HEIGHT + 2, Math.min(
+      keyMenuRows * KEY_MENU_ITEM_HEIGHT + 2,
+      canticoHeight - globalStyles.headerCantico.height - KEY_SAVE_BOTTOM
+    ));
+    const keyMenuViewportHeight = keyMenuHeight - 2;
+    const originalKeyIndex = keyTona.findIndex(item => item.value === "0");
+    const originalKeyCenter = (originalKeyIndex + 0.5) * KEY_MENU_ITEM_HEIGHT;
+    const keyMenuOffset = Math.min(
+      Math.max(0, originalKeyCenter - keyMenuViewportHeight / 2),
+      Math.max(0, keyTona.length * KEY_MENU_ITEM_HEIGHT - keyMenuViewportHeight)
+    );
+    // I salvataggi con -3 mantengono gli accordi già salvati e indicano la stessa tonalità di +3.
+    const keyMenuValue = currentValue === "-3" ? "3" : currentValue;
 
     const [c, setC] = useState("DO");
     const [cDiesis, setCDiesis] = useState("DO#");
@@ -558,7 +571,6 @@ useEffect(() => {
       //questa funzione mi serve per cambiare il nome al label, in base alla chiave attuale
       const cmbTn = (key) => {
         if(key == "REb") {
-          setMenoTre("SOL");
           setMenoDueMenz("LAb");
           setMenoDue("LA");
           setMenoUnoMenz("SIb");
@@ -574,7 +586,6 @@ useEffect(() => {
       }
 
         if(key == "RE") {
-          setMenoTre("SOL#");
           setMenoDueMenz("LA");
           setMenoDue("LA#");
           setMenoUnoMenz("SI");
@@ -589,7 +600,6 @@ useEffect(() => {
           setpiuTre("SOL#");
       }
       if(key == "RE#") {
-        setMenoTre("LA");
         setMenoDueMenz("LA#");
         setMenoDue("SI");
         setMenoUnoMenz("DO");
@@ -604,7 +614,6 @@ useEffect(() => {
         setpiuTre("LA");
     }
       if(key == "MIb") {
-        setMenoTre("LA");
         setMenoDueMenz("LA#");
         setMenoDue("SI");
         setMenoUnoMenz("DO");
@@ -619,7 +628,6 @@ useEffect(() => {
         setpiuTre("LA");
     }
       if(key == "MI") {
-        setMenoTre("SIb");
         setMenoDueMenz("SI");
         setMenoDue("DO");
         setMenoUnoMenz("REb");
@@ -634,7 +642,6 @@ useEffect(() => {
         setpiuTre("SIb");
     }
       if(key == "FA") {
-      setMenoTre("SI");
       setMenoDueMenz("DO");
       setMenoDue("DO#");
       setMenoUnoMenz("RE");
@@ -649,7 +656,6 @@ useEffect(() => {
       setpiuTre("SI");
     }
     if(key == "FA#") {
-      setMenoTre("DO");
       setMenoDueMenz("DO#");
       setMenoDue("RE");
       setMenoUnoMenz("MIb");
@@ -664,7 +670,6 @@ useEffect(() => {
       setpiuTre("DO");
   }
   if(key == "SOLb") {
-    setMenoTre("DO");
     setMenoDueMenz("REb");
     setMenoDue("RE");
     setMenoUnoMenz("MIb");
@@ -679,7 +684,6 @@ useEffect(() => {
     setpiuTre("DO");
 }
     if(key == "SOL") {
-      setMenoTre("DO#");
       setMenoDueMenz("RE");
       setMenoDue("MIb");
       setMenoUnoMenz("MI");
@@ -694,7 +698,6 @@ useEffect(() => {
       setpiuTre("DO#");
   }  
   if(key == "SOL#") {
-    setMenoTre("RE");
     setMenoDueMenz("RE#");
     setMenoDue("MI");
     setMenoUnoMenz("FA");
@@ -709,7 +712,6 @@ useEffect(() => {
     setpiuTre("RE");
   }
   if(key == "LAb") {
-    setMenoTre("RE");
     setMenoDueMenz("MIb");
     setMenoDue("MI");
     setMenoUnoMenz("FA");
@@ -724,7 +726,6 @@ useEffect(() => {
     setpiuTre("RE");
   }
   if(key == "LA") {
-    setMenoTre("MIb");
     setMenoDueMenz("MI");
     setMenoDue("FA");
     setMenoUnoMenz("SOLb");
@@ -739,7 +740,6 @@ useEffect(() => {
     setpiuTre("MIb");
   }
   if(key == "LA#") {
-    setMenoTre("MI");
     setMenoDueMenz("FA");
     setMenoDue("FA#");
     setMenoUnoMenz("SOL");
@@ -754,7 +754,6 @@ useEffect(() => {
     setpiuTre("MI");
   }
   if(key == "SIb") {
-    setMenoTre("MI");
     setMenoDueMenz("FA");
     setMenoDue("SOLb");
     setMenoUnoMenz("SOL");
@@ -769,7 +768,6 @@ useEffect(() => {
     setpiuTre("MI");
   }
   if(key == "SI") {
-    setMenoTre("FA");
     setMenoDueMenz("FA#");
     setMenoDue("SOL");
     setMenoUnoMenz("LAb");
@@ -784,7 +782,6 @@ useEffect(() => {
     setpiuTre("FA");
   }
   if(key == "DO") {
-    setMenoTre("FA#");
     setMenoDueMenz("SOL");
     setMenoDue("LAb");
     setMenoUnoMenz("LA");
@@ -799,7 +796,6 @@ useEffect(() => {
     setpiuTre("FA#");
   }
   if(key == "DO#") {
-    setMenoTre("SOL");
     setMenoDueMenz("LAb");
     setMenoDue("LA");
     setMenoUnoMenz("SIb");
@@ -816,7 +812,6 @@ useEffect(() => {
 
 
   if(key == "REb-") {
-    setMenoTre("SOL-");
     setMenoDueMenz("LAb-");
     setMenoDue("LA-");
     setMenoUnoMenz("SIb-");
@@ -831,7 +826,6 @@ useEffect(() => {
     setpiuTre("SOL-");
 }
   if(key == "RE-") {
-    setMenoTre("SOL#-");
     setMenoDueMenz("LA-");
     setMenoDue("LA#-");
     setMenoUnoMenz("SI-");
@@ -846,7 +840,6 @@ useEffect(() => {
     setpiuTre("SOL#-");
 }
 if(key == "RE#-") {
-  setMenoTre("LA");
   setMenoDueMenz("LA#-");
   setMenoDue("SI-");
   setMenoUnoMenz("DO-");
@@ -861,7 +854,6 @@ if(key == "RE#-") {
   setpiuTre("LA-");
 }
 if(key == "MIb-") {
-  setMenoTre("LA-");
   setMenoDueMenz("LA#-");
   setMenoDue("SI-");
   setMenoUnoMenz("DO-");
@@ -876,7 +868,6 @@ if(key == "MIb-") {
   setpiuTre("LA-");
 }
 if(key == "MI-") {
-  setMenoTre("SIb-");
   setMenoDueMenz("SI-");
   setMenoDue("DO-");
   setMenoUnoMenz("REb-");
@@ -891,7 +882,6 @@ if(key == "MI-") {
   setpiuTre("SIb-");
 }
 if(key == "FA-") {
-setMenoTre("SI-");
 setMenoDueMenz("DO-");
 setMenoDue("DO#-");
 setMenoUnoMenz("RE-");
@@ -906,7 +896,6 @@ setPiuDueMenz("LA#-");
 setpiuTre("SI-");
 }
 if(key == "FA#-") {
-setMenoTre("DO-");
 setMenoDueMenz("DO#-");
 setMenoDue("RE-");
 setMenoUnoMenz("MIb-");
@@ -921,7 +910,6 @@ setPiuDueMenz("SI-");
 setpiuTre("DO-");
 }
 if(key == "SOLb-") {
-setMenoTre("DO-");
 setMenoDueMenz("REb-");
 setMenoDue("RE-");
 setMenoUnoMenz("MIb-");
@@ -936,7 +924,6 @@ setPiuDueMenz("SI-");
 setpiuTre("DO-");
 }
 if(key == "SOL-") {
-setMenoTre("DO#-");
 setMenoDueMenz("RE-");
 setMenoDue("MIb-");
 setMenoUnoMenz("MI-");
@@ -951,7 +938,6 @@ setPiuDueMenz("DO-");
 setpiuTre("DO#-");
 }  
 if(key == "SOL#-") {
-setMenoTre("RE-");
 setMenoDueMenz("RE#-");
 setMenoDue("MI-");
 setMenoUnoMenz("FA-");
@@ -966,7 +952,6 @@ setPiuDueMenz("DO#-");
 setpiuTre("RE-");
 }
 if(key == "LAb-") {
-setMenoTre("RE-");
 setMenoDueMenz("MIb-");
 setMenoDue("MI-");
 setMenoUnoMenz("FA-");
@@ -981,7 +966,6 @@ setPiuDueMenz("DO#-");
 setpiuTre("RE-");
 }
 if(key == "LA-") {
-setMenoTre("MIb-");
 setMenoDueMenz("MI-");
 setMenoDue("FA-");
 setMenoUnoMenz("SOLb-");
@@ -996,7 +980,6 @@ setPiuDueMenz("RE-");
 setpiuTre("MIb-");
 }
 if(key == "LA#-") {
-setMenoTre("MI-");
 setMenoDueMenz("FA-");
 setMenoDue("FA#-");
 setMenoUnoMenz("SOL-");
@@ -1011,7 +994,6 @@ setPiuDueMenz("RE#-");
 setpiuTre("MI-");
 }
 if(key == "SIb-") {
-setMenoTre("MI-");
 setMenoDueMenz("FA-");
 setMenoDue("SOLb-");
 setMenoUnoMenz("SOL-");
@@ -1023,10 +1005,9 @@ setPiuUno("DO-");
 setPiuUnoMenz("REb-");
 setpiuDue("RE-");
 setPiuDueMenz("MIb-");
-setpiuTre("M-I");
+setpiuTre("MI-");
 }
 if(key == "SI-") {
-setMenoTre("FA-");
 setMenoDueMenz("FA#-");
 setMenoDue("SOL-");
 setMenoUnoMenz("LAb-");
@@ -1041,7 +1022,6 @@ setPiuDueMenz("MI-");
 setpiuTre("FA-");
 }
 if(key == "DO-") {
-setMenoTre("FA#-");
 setMenoDueMenz("SOL-");
 setMenoDue("LAb-");
 setMenoUnoMenz("LA-");
@@ -1056,7 +1036,6 @@ setPiuDueMenz("FA-");
 setpiuTre("FA#-");
 }
 if(key == "DO#-") {
-setMenoTre("SOL-");
 setMenoDueMenz("LAb-");
 setMenoDue("LA-");
 setMenoUnoMenz("SIb-");
@@ -1283,7 +1262,7 @@ const handlePlayView = async () => {
             </View> 
 
 
-            <View style={styles.rightView}>
+            <View style={styles.rightView} pointerEvents="box-none">
 
 {/*********************DROP MENU********************************************************* */}
             <DropDownPicker 
@@ -1292,10 +1271,18 @@ const handlePlayView = async () => {
                     setOpen={setIsOpen}
                     onOpen={onKeyMenuOpen}
                     dropDownDirection="BOTTOM"
+                    listMode="SCROLLVIEW"
                     maxHeight={keyMenuHeight}
+                    listItemContainerStyle={{ height: KEY_MENU_ITEM_HEIGHT }}
+                    scrollViewProps={{
+                        contentOffset: { x: 0, y: keyMenuOffset },
+                        showsVerticalScrollIndicator: true,
+                        persistentScrollbar: true,
+                        indicatorStyle: "white",
+                    }}
                     closeAfterSelecting={false}
-                    autoScroll
-                    containerStyle={{ width: 93, alignItems:"flex-end", marginLeft: 5}}
+                    // L'area touch deve includere anche l'elenco aperto sotto il pulsante.
+                    containerStyle={[styles.keyPicker, isOpen && { paddingBottom: keyMenuHeight }]}
                     style={{ backgroundColor: 'transparent',
                     borderColor:  colorIconBottom,// Cambia il colore del bordo
                         borderWidth: 2, // Cambia la larghezza del bordo
@@ -1305,20 +1292,23 @@ const handlePlayView = async () => {
                     justifyContent: 'flex-start',
                     backgroundColor: '#1C1D1F', // Cambia il colore di sfondo del menu a discesa
                     }}
-                    value={currentValue}
+                    value={keyMenuValue}
                     setValue={setCurrentValue}
                     placeholder= {key}
                     dropDownContainerStyle={{ 
                         elevation: 24,
-                        backgroundColor: "#2F2F2F",
+                        backgroundColor: KEY_MENU_BACKGROUND,
                         borderColor:  'black',// Cambia il colore del bordo
                         borderWidth: 1, // Cambia la larghezza del bordo
                         borderRadius: 10, // Cambia il raggio del bordo 
                         }}
                     placeholderStyle={{ color: colorIconBottom }}
                     labelStyle={{ color: colorIconBottom }}
-                    textStyle= {{ color: "white" }}
+                    textStyle={{ color: KEY_MENU_TEXT_COLOR }}
+                    selectedItemContainerStyle={{ backgroundColor: KEY_MENU_TEXT_COLOR }}
+                    selectedItemLabelStyle={{ color: KEY_MENU_BACKGROUND }}
                     arrowIconStyle= {{ tintColor: colorIconBottom }}
+                    tickIconStyle={{ tintColor: KEY_MENU_BACKGROUND }}
                     />
             
 {/*********************MENU  STRUMENTI********************************************************* */}
@@ -1708,9 +1698,18 @@ const styles = StyleSheet.create({
       flex: 3, 
       alignItems: 'flex-end', // Allineamento orizzontale a destra
     },
+    keyPicker: {
+      width: 93,
+      alignItems: "flex-end",
+      marginLeft: 5,
+    },
+    originalKeyLabel: {
+      fontWeight: "bold",
+    },
     rightView: { 
       zIndex:2,
       flexDirection: "row-reverse",
+      alignItems: "flex-start",
       position: "absolute",
         top: 38,
         right: 15,
