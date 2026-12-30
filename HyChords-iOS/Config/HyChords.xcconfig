@@ -1,0 +1,3 @@
+// ID dell'app su AdMob. Questo è l'ID di TEST di Google (lo stesso presente in app.json):
+// sostituiscilo con quello dell'app iOS prima della pubblicazione.
+ADMOB_APP_ID = ca-app-pub-3940256099942544~1458002511
